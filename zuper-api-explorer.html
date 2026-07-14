@@ -1,0 +1,1052 @@
+<style>
+  :root{
+    --bg:#15181d;
+    --panel:#1c2027;
+    --panel-raised:#242932;
+    --line:#2e343d;
+    --text:#e7e5df;
+    --text-dim:#8b9099;
+    --accent:#c1602f;
+    --accent-dim:#8a4522;
+    --get:#3f8f6f;
+    --post:#3f7fc1;
+    --put:#c19a3f;
+    --delete:#c1503f;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  .zx-root{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    border-radius:10px;
+    overflow:hidden;
+    display:flex;
+    height:720px;
+    max-height:82vh;
+    border:1px solid var(--line);
+    font-size:13px;
+  }
+  .zx-root ::-webkit-scrollbar{width:9px;height:9px;}
+  .zx-root ::-webkit-scrollbar-thumb{background:#33393f;border-radius:5px;}
+  .zx-root ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ---------- Sidebar ---------- */
+  .zx-side{
+    width:260px;
+    min-width:260px;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+  }
+  .zx-side-head{
+    padding:14px 14px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .zx-brand{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    letter-spacing:.2px;
+    font-size:14px;
+    margin-bottom:10px;
+  }
+  .zx-brand .dot{
+    width:9px;height:9px;border-radius:2px;
+    background:var(--accent);
+    transform:rotate(45deg);
+    flex-shrink:0;
+  }
+  .zx-search{
+    width:100%;
+    background:var(--panel-raised);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:7px 9px;
+    border-radius:6px;
+    font-size:12px;
+    font-family:var(--sans);
+  }
+  .zx-search:focus{outline:none;border-color:var(--accent-dim);}
+  .zx-modlist{
+    flex:1;
+    overflow-y:auto;
+    padding:6px 8px 14px;
+  }
+  .zx-mod{margin-bottom:2px;}
+  .zx-mod-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:7px 8px;
+    cursor:pointer;
+    border-radius:5px;
+    color:var(--text-dim);
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:.4px;
+    text-transform:uppercase;
+    user-select:none;
+  }
+  .zx-mod-head:hover{background:var(--panel-raised);color:var(--text);}
+  .zx-mod-head .chev{transition:transform .15s ease;font-size:9px;opacity:.6;}
+  .zx-mod.open .chev{transform:rotate(90deg);}
+  .zx-mod-count{
+    font-size:10px;
+    color:var(--text-dim);
+    background:var(--panel-raised);
+    padding:1px 6px;
+    border-radius:8px;
+  }
+  .zx-eplist{display:none;padding:2px 0 6px 4px;}
+  .zx-mod.open .zx-eplist{display:block;}
+  .zx-ep{
+    display:flex;
+    align-items:baseline;
+    gap:7px;
+    padding:5px 8px;
+    border-radius:5px;
+    cursor:pointer;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-dim);
+    line-height:1.35;
+  }
+  .zx-ep:hover{background:var(--panel-raised);color:var(--text);}
+  .zx-ep.active{background:var(--accent-dim);color:#fff;}
+  .zx-ep .m{
+    flex-shrink:0;
+    width:38px;
+    font-weight:700;
+    font-size:9.5px;
+  }
+  .zx-ep .m.GET{color:var(--get);}
+  .zx-ep .m.POST{color:var(--post);}
+  .zx-ep .m.PUT{color:var(--put);}
+  .zx-ep .m.DELETE{color:var(--delete);}
+  .zx-ep.active .m{color:#fff !important;}
+  .zx-ep .p{overflow-wrap:anywhere;}
+
+  /* ---------- Main ---------- */
+  .zx-main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .zx-topbar{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel);
+    flex-wrap:wrap;
+  }
+  .zx-field-label{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--text-dim);
+    margin-bottom:3px;
+    display:block;
+  }
+  .zx-select, .zx-input{
+    background:var(--panel-raised);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:6px 8px;
+    border-radius:6px;
+    font-size:12px;
+    font-family:var(--mono);
+  }
+  .zx-select:focus, .zx-input:focus{outline:none;border-color:var(--accent-dim);}
+  .zx-topbar .grp{display:flex;flex-direction:column;}
+  .zx-apikey{width:200px;}
+  .zx-region{width:150px;}
+  .zx-custombase{flex:1;min-width:160px;}
+  .zx-body-scroll{
+    flex:1;
+    overflow-y:auto;
+    padding:16px;
+  }
+  .zx-reqline{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .zx-method-badge{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:12px;
+    padding:8px 10px;
+    border-radius:6px;
+    background:var(--panel-raised);
+    border:1px solid var(--line);
+    min-width:70px;
+    text-align:center;
+  }
+  .zx-method-badge.GET{color:var(--get);}
+  .zx-method-badge.POST{color:var(--post);}
+  .zx-method-badge.PUT{color:var(--put);}
+  .zx-method-badge.DELETE{color:var(--delete);}
+  .zx-pathinput{
+    flex:1;
+    font-family:var(--mono);
+    font-size:13px;
+    padding:8px 10px;
+  }
+  .zx-send{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    font-weight:700;
+    font-size:12px;
+    padding:0 18px;
+    border-radius:6px;
+    cursor:pointer;
+    letter-spacing:.3px;
+  }
+  .zx-send:hover{background:#d76d38;}
+  .zx-send:disabled{opacity:.5;cursor:default;}
+  .zx-section{margin-bottom:16px;}
+  .zx-section-title{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--text-dim);
+    margin-bottom:7px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .zx-desc{
+    color:var(--text-dim);
+    font-size:12px;
+    margin-bottom:14px;
+    line-height:1.5;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-left:2px solid var(--accent-dim);
+    padding:8px 11px;
+    border-radius:4px;
+  }
+  .zx-kv-row{
+    display:flex;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .zx-kv-row input{flex:1;}
+  .zx-kv-del{
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    border-radius:5px;
+    width:28px;
+    cursor:pointer;
+    font-size:13px;
+  }
+  .zx-kv-del:hover{color:var(--delete);border-color:var(--delete);}
+  .zx-addrow{
+    background:none;
+    border:1px dashed var(--line);
+    color:var(--text-dim);
+    border-radius:5px;
+    padding:5px 10px;
+    font-size:11px;
+    cursor:pointer;
+    width:100%;
+    text-align:left;
+  }
+  .zx-addrow:hover{color:var(--text);border-color:var(--text-dim);}
+  textarea.zx-input{
+    width:100%;
+    min-height:110px;
+    resize:vertical;
+    line-height:1.5;
+  }
+  .zx-resp-status{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:700;
+    padding:6px 10px;
+    border-radius:6px;
+    margin-bottom:10px;
+  }
+  .zx-resp-status.ok{background:rgba(63,143,111,.15);color:var(--get);}
+  .zx-resp-status.err{background:rgba(193,80,63,.15);color:var(--delete);}
+  .zx-resp-status.pending{background:var(--panel-raised);color:var(--text-dim);}
+  .zx-resp-body{
+    background:#101317;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:12px;
+    font-family:var(--mono);
+    font-size:11.5px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    max-height:280px;
+    overflow-y:auto;
+    color:#c9d1d9;
+  }
+  .zx-empty{
+    color:var(--text-dim);
+    font-size:12px;
+    text-align:center;
+    padding:40px 20px;
+  }
+  .zx-cors-note{
+    font-size:11px;
+    color:var(--text-dim);
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:9px 11px;
+    border-radius:6px;
+    margin-top:10px;
+    line-height:1.5;
+  }
+  .zx-cors-note b{color:var(--text);}
+  .zx-copybtn{
+    background:none;border:1px solid var(--line);color:var(--text-dim);
+    font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;margin-left:auto;
+  }
+  .zx-copybtn:hover{color:var(--text);}
+  .zx-resphead{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+</style>
+
+<div class="zx-root">
+  <div class="zx-side">
+    <div class="zx-side-head">
+      <div class="zx-brand"><span class="dot"></span>Zuper API Explorer</div>
+      <input class="zx-search" id="zxSearch" placeholder="Search endpoints or modules…" />
+    </div>
+    <div class="zx-modlist" id="zxModList"></div>
+  </div>
+
+  <div class="zx-main">
+    <div class="zx-topbar">
+      <div class="grp">
+        <span class="zx-field-label">Region</span>
+        <select class="zx-select zx-region" id="zxRegion">
+          <option value="https://us-east-1.zuperpro.com/api">US East</option>
+          <option value="https://us-west-1c.zuperpro.com/api">US West</option>
+          <option value="https://stagingv2.zuperpro.com/api">Staging</option>
+          <option value="custom">Custom base URL…</option>
+        </select>
+      </div>
+      <div class="grp" id="zxCustomBaseWrap" style="display:none;">
+        <span class="zx-field-label">Custom base URL</span>
+        <input class="zx-input zx-custombase" id="zxCustomBase" placeholder="https://ap-south-1.zuperpro.com/api" />
+      </div>
+      <div class="grp">
+        <span class="zx-field-label">API key (x-api-key)</span>
+        <input class="zx-input zx-apikey" id="zxApiKey" type="password" placeholder="paste key — kept in-memory only" autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="zx-body-scroll" id="zxBody">
+      <div class="zx-empty">
+        Pick an endpoint from the left, or type a path manually below.<br/>
+        <span style="opacity:.7;font-size:11px;">290 endpoints across 25 modules — jobs, customers, invoices, quotes, payments, products, inventory, teams, scheduling, projects, assets, service contracts, communications, webhooks, and more.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+const ENDPOINTS = {
+"Jobs": [
+  ["GET","/jobs","Retrieve all jobs"],
+  ["POST","/jobs","Create a job"],
+  ["GET","/jobs/{job_uid}","Get job details"],
+  ["PUT","/jobs/{job_uid}","Update a job"],
+  ["DELETE","/jobs/{job_uid}","Delete a job"],
+  ["PUT","/jobs/{job_uid}/recover","Recover deleted job"],
+  ["PUT","/jobs/{job_uid}/accept","Accept a job"],
+  ["PUT","/jobs/{job_uid}/decline","Decline a job"],
+  ["GET","/jobs/{job_uid}/financial-summary","Get financial summary"],
+  ["POST","/jobs/{job_uid}/attachments","Add attachment"],
+  ["PUT","/jobs/{job_uid}/attachments","Update attachment"],
+  ["DELETE","/jobs/{job_uid}/attachments","Delete attachment"],
+  ["POST","/jobs/{job_uid}/notes","Create note"],
+  ["GET","/jobs/{job_uid}/notes","Retrieve notes"],
+  ["PUT","/jobs/{job_uid}/notes","Update note"],
+  ["DELETE","/jobs/{job_uid}/notes","Delete note"],
+  ["PUT","/jobs/{job_uid}/checklists","Update checklists"],
+  ["PUT","/jobs/{job_uid}/status","Update job status"],
+  ["PUT","/jobs/{job_uid}/status/rollback","Rollback job status"],
+  ["POST","/jobs/{job_uid}/timelogs","Create timelog entry"],
+  ["GET","/jobs/{job_uid}/timelogs","Retrieve timelogs"],
+  ["PUT","/jobs/{job_uid}/timelogs","Update timelog"],
+  ["DELETE","/jobs/{job_uid}/timelogs","Delete timelog"],
+  ["GET","/jobs/{job_uid}/timelogs/summary","Get timelog summary"],
+  ["POST","/jobs/{job_uid}/card","Generate/share job card PDF"],
+  ["GET","/job-categories","Retrieve all job categories (add ?populate_statuses=true for statuses)"],
+  ["POST","/job-categories","Create job category"],
+  ["PUT","/job-categories","Update job category"],
+  ["DELETE","/job-categories","Delete job category"],
+  ["PUT","/job-categories/reorder","Reorder job categories"]
+],
+"Customers": [
+  ["GET","/customers","Retrieve all customers"],
+  ["POST","/customers","Create customer"],
+  ["GET","/customers/{customer_uid}","Get customer details"],
+  ["PUT","/customers/{customer_uid}","Update customer"],
+  ["DELETE","/customers/{customer_uid}","Delete customer"],
+  ["PUT","/customers/{customer_uid}/activate","Activate customer"],
+  ["PUT","/customers/{customer_uid}/deactivate","Deactivate customer"],
+  ["PUT","/customers/{customer_uid}/recover","Recover customer"],
+  ["PUT","/customers/merge","Merge duplicate customers"],
+  ["GET","/customers/{customer_uid}/summary","Get customer summary"],
+  ["POST","/customer-notes","Create customer note"],
+  ["GET","/customer-notes","Get note details"],
+  ["PUT","/customer-notes","Update note"],
+  ["DELETE","/customer-notes","Delete note"],
+  ["PUT","/customer-notes/privacy","Change note privacy"],
+  ["POST","/customer-attachments","Add attachment"],
+  ["PUT","/customer-attachments","Update attachment"],
+  ["DELETE","/customer-attachments","Delete attachment"]
+],
+"Organizations": [
+  ["GET","/organization","Retrieve all organizations"],
+  ["POST","/organization","Create organization"],
+  ["GET","/organization/{organization_uid}","Get details"],
+  ["PUT","/organization/{organization_uid}","Update"],
+  ["DELETE","/organization/{organization_uid}","Delete"],
+  ["PUT","/organization/{organization_uid}/activate","Activate"],
+  ["PUT","/organization/{organization_uid}/deactivate","Deactivate"],
+  ["PUT","/organization/{organization_uid}/restore","Restore"],
+  ["GET","/organization/{organization_uid}/summary","Get summary"],
+  ["POST","/organization/{organization_uid}/attachments","Add attachment"],
+  ["PUT","/organization/{organization_uid}/attachments","Update attachment"],
+  ["DELETE","/organization/{organization_uid}/attachments","Delete attachment"]
+],
+"Properties": [
+  ["GET","/properties","Retrieve all properties"],
+  ["POST","/properties","Create property"],
+  ["GET","/properties/{property_uid}","Get details"],
+  ["PUT","/properties/{property_uid}","Update"],
+  ["DELETE","/properties/{property_uid}","Delete"],
+  ["PUT","/properties/{property_uid}/activate","Activate"],
+  ["PUT","/properties/{property_uid}/deactivate","Deactivate"],
+  ["PUT","/properties/{property_uid}/recover","Recover"],
+  ["GET","/property/{property_uid}/summary","Get summary"]
+],
+"Invoices": [
+  ["GET","/invoices","Retrieve all invoices"],
+  ["POST","/invoices","Create invoice"],
+  ["GET","/invoices/{invoice_uid}","Get details"],
+  ["PUT","/invoices/{invoice_uid}","Update"],
+  ["DELETE","/invoices/{invoice_uid}","Delete"],
+  ["POST","/invoices/{invoice_uid}/send","Send invoice"],
+  ["PUT","/invoice/{invoice_uid}/unarchive","Unarchive"],
+  ["PUT","/invoice/{invoice_uid}/status","Update status"]
+],
+"Quotes / Proposals": [
+  ["GET","/quotes","Retrieve all quotes"],
+  ["POST","/quotes","Create quote"],
+  ["GET","/quotes/{quote_uid}","Get details"],
+  ["PUT","/quotes/{quote_uid}","Update"],
+  ["DELETE","/quotes/{quote_uid}","Delete"],
+  ["POST","/quotes/{quote_uid}/send","Send quote"],
+  ["PUT","/quotes/{quote_uid}/recover","Recover"],
+  ["POST","/quotes/bulk-actions","Bulk actions"],
+  ["PUT","/estimate/{estimate_uid}/unarchive","Unarchive estimate"],
+  ["GET","/proposals","Retrieve all proposals"],
+  ["POST","/proposals","Create proposal"],
+  ["GET","/proposals/{proposal_uid}","Get details"],
+  ["PUT","/proposals/{proposal_uid}","Update"],
+  ["DELETE","/proposals/{proposal_uid}","Delete"],
+  ["GET","/proposal-templates","Retrieve all templates"],
+  ["POST","/proposal-templates","Create template"],
+  ["GET","/proposal-templates/{template_uid}","Get details"],
+  ["PUT","/proposal-templates/{template_uid}","Update"],
+  ["DELETE","/proposal-templates/{template_uid}","Delete"],
+  ["PUT","/proposal-templates/{template_uid}/activate","Activate"],
+  ["PUT","/proposal-templates/{template_uid}/deactivate","Deactivate"]
+],
+"Payments & Credits": [
+  ["GET","/payments","Retrieve all payments"],
+  ["GET","/payments/{payment_uid}","Get payment details"],
+  ["PUT","/payments/void","Void a payment"],
+  ["POST","/payment-requests","Create payment request"],
+  ["GET","/payment-requests","Retrieve all payment requests"],
+  ["GET","/payment-requests/{request_uid}","Get details"],
+  ["PUT","/payment-requests/{request_uid}/cancel","Cancel request"],
+  ["DELETE","/payment-requests/{request_uid}","Delete request"],
+  ["POST","/payment-requests/{request_uid}/resend-email","Resend email"],
+  ["GET","/credit-notes","Retrieve all credit notes"],
+  ["POST","/credit-notes","Create credit note"],
+  ["GET","/credit-notes/{credit_uid}","Get details"],
+  ["DELETE","/credit-notes/{credit_uid}","Delete"],
+  ["GET","/customers/{customer_uid}/credit-histories","Get credit history"]
+],
+"Products & Catalog": [
+  ["GET","/products","Retrieve all products"],
+  ["POST","/products","Create product"],
+  ["GET","/products/{product_uid}","Get details"],
+  ["PUT","/products/{product_uid}","Update"],
+  ["DELETE","/products/{product_uid}","Delete"],
+  ["GET","/product-categories","Retrieve all categories"],
+  ["POST","/product-categories","Create category"],
+  ["PUT","/product-categories","Update category"],
+  ["DELETE","/product-categories","Delete category"],
+  ["GET","/product-groups","Retrieve all groups"],
+  ["POST","/product-groups","Create group"],
+  ["GET","/product-groups/{group_uid}","Get details"],
+  ["PUT","/product-groups/{group_uid}","Update"],
+  ["DELETE","/product-groups/{group_uid}","Delete"],
+  ["PUT","/product-groups/{group_uid}/activate","Activate"],
+  ["POST","/product-groups/{group_uid}/products","Add product to group"],
+  ["DELETE","/product-groups/{group_uid}/products","Remove product from group"],
+  ["GET","/packages","Retrieve all packages"],
+  ["POST","/packages","Create package"],
+  ["GET","/packages/{package_uid}","Get details"],
+  ["PUT","/packages/{package_uid}","Update"],
+  ["DELETE","/packages/{package_uid}","Delete"],
+  ["PUT","/packages/reorder","Reorder packages"],
+  ["PUT","/packages/activate-deactivate","Activate/deactivate"]
+],
+"Purchase Orders": [
+  ["GET","/purchase_orders","Retrieve all POs"],
+  ["POST","/purchase_orders","Create PO"],
+  ["GET","/purchase_orders/{po_uid}","Get details"],
+  ["PUT","/purchase_orders/{po_uid}","Update"],
+  ["DELETE","/purchase_orders/{po_uid}","Delete"],
+  ["POST","/purchase_orders/{po_uid}/send","Send to vendor"],
+  ["PUT","/purchase_orders/{po_uid}/status","Update status"]
+],
+"Inventory & Transfers": [
+  ["POST","/products/transactions/inward","Inward transaction"],
+  ["POST","/products/transactions/outward","Outward transaction"],
+  ["POST","/products/transactions/transfer","Transfer transaction"],
+  ["GET","/products/transactions","Retrieve all transactions"],
+  ["GET","/products/transactions/{transaction_uid}","Get details"],
+  ["GET","/transfer-orders","Retrieve all transfer orders"],
+  ["POST","/transfer-orders","Create transfer order"],
+  ["GET","/transfer-orders/{order_uid}","Get details"],
+  ["PUT","/transfer-orders/{order_uid}","Update"],
+  ["DELETE","/transfer-orders/{order_uid}","Delete"],
+  ["PUT","/transfer-orders/{order_uid}/status","Update status"],
+  ["POST","/transfer-order/{order_uid}/attachments","Add attachment"],
+  ["PUT","/transfer-order/{order_uid}/attachments","Update attachment"],
+  ["DELETE","/transfer-order/{order_uid}/attachments","Delete attachment"]
+],
+"Vendors & Pricelists": [
+  ["GET","/vendors","Retrieve all vendors"],
+  ["POST","/vendors","Create vendor"],
+  ["GET","/vendors/{vendor_uid}","Get details"],
+  ["PUT","/vendors/{vendor_uid}","Update"],
+  ["DELETE","/vendors/{vendor_uid}","Delete"],
+  ["GET","/vendor-catalogs","Retrieve all vendor catalogs"],
+  ["GET","/vendors/{vendor_uid}/catalog","Get vendor catalog"],
+  ["GET","/vendors/{vendor_uid}/catalog/{catalog_uid}","Get catalog item"],
+  ["GET","/pricelists","Retrieve all pricelists"],
+  ["POST","/pricelists","Create pricelist"],
+  ["GET","/pricelists/{pricelist_uid}","Get details"],
+  ["PUT","/pricelists/{pricelist_uid}","Update"],
+  ["DELETE","/pricelists/{pricelist_uid}","Delete"],
+  ["PUT","/pricelists/activate-deactivate","Activate/deactivate"]
+],
+"Teams & Users": [
+  ["GET","/teams","Retrieve all teams"],
+  ["POST","/teams","Create team"],
+  ["GET","/teams/{team_uid}","Get details"],
+  ["PUT","/teams/{team_uid}","Update"],
+  ["DELETE","/teams/{team_uid}","Delete"],
+  ["PUT","/teams/{team_uid}/restore","Restore team"],
+  ["POST","/teams/{team_uid}/users","Assign user to team"],
+  ["DELETE","/teams/{team_uid}/users","Unassign user from team"],
+  ["GET","/users","Retrieve all users"],
+  ["POST","/users","Create user"],
+  ["GET","/users/{user_uid}","Get user details"],
+  ["PUT","/users/{user_uid}","Update user"],
+  ["DELETE","/users/{user_uid}","Delete user"],
+  ["PUT","/users/{user_uid}/activate","Activate user"],
+  ["PUT","/users/{user_uid}/deactivate","Deactivate user"],
+  ["GET","/users/{user_uid}/skills","Get user skills"],
+  ["POST","/users/{user_uid}/skills","Create skill"],
+  ["PUT","/users/{user_uid}/skills","Update skill"],
+  ["DELETE","/users/{user_uid}/skills","Delete skill"],
+  ["GET","/users/{user_uid}/timelog","Get user timelog"],
+  ["GET","/users/timelog","Get all user timelogs"]
+],
+"Scheduling & Routes": [
+  ["GET","/routes","Retrieve all routes"],
+  ["POST","/routes","Create route"],
+  ["GET","/routes/{route_uid}","Get details"],
+  ["PUT","/routes/{route_uid}","Update"],
+  ["DELETE","/routes/{route_uid}","Delete"],
+  ["POST","/routes/{route_uid}/clone","Clone route"],
+  ["PUT","/routes/{route_uid}/lock","Lock route"],
+  ["PUT","/routes/{route_uid}/optimize","Optimize route"],
+  ["POST","/routes/{route_uid}/jobs","Add job to route"],
+  ["DELETE","/routes/{route_uid}/jobs","Remove job from route"],
+  ["PUT","/routes/{route_uid}/jobs/reassign","Reassign jobs"],
+  ["PUT","/routes/{route_uid}/jobs/reorder","Reorder jobs"],
+  ["POST","/routes/{route_uid}/teams","Assign team to route"],
+  ["DELETE","/routes/{route_uid}/teams","Unassign team"],
+  ["GET","/routes/count","Get route count"],
+  ["POST","/scheduling/assisted","Assisted scheduling"],
+  ["GET","/scheduling/conflicts","Get scheduling conflicts"],
+  ["GET","/scheduling/unscheduled-jobs","Get unscheduled jobs"],
+  ["PUT","/scheduling/reschedule","Reschedule jobs"]
+],
+"Measurements": [
+  ["GET","/measurements","Retrieve all measurements"],
+  ["POST","/measurements","Create measurement"],
+  ["GET","/measurements/{measurement_uid}","Get details"],
+  ["PUT","/measurements/{measurement_uid}","Update"],
+  ["DELETE","/measurements/{measurement_uid}","Delete"],
+  ["POST","/measurements/{measurement_uid}/sync","Sync measurement"],
+  ["POST","/measurements/upload","Upload measurement"],
+  ["POST","/measurement-tokens","Create token"],
+  ["PUT","/measurement-tokens","Update token"],
+  ["DELETE","/measurement-tokens","Delete token"]
+],
+"Projects": [
+  ["GET","/projects","Retrieve all projects"],
+  ["POST","/projects","Create project"],
+  ["GET","/projects/{project_uid}","Get details"],
+  ["PUT","/projects/{project_uid}","Update"],
+  ["DELETE","/projects/{project_uid}","Delete"],
+  ["PUT","/projects/{project_uid}/status","Update status"],
+  ["GET","/projects/{project_uid}/finance/stats","Get finance stats"],
+  ["PUT","/projects/{project_uid}/assignments","Update assignments"],
+  ["POST","/projects/{project_uid}/jobs","Link job to project"],
+  ["DELETE","/projects/{project_uid}/jobs","Remove job"],
+  ["PUT","/projects/{project_uid}/jobs/reorder","Reorder jobs"],
+  ["GET","/phases","Retrieve all phases"],
+  ["POST","/phases","Create phase"],
+  ["PUT","/phases","Update phase"],
+  ["DELETE","/phases","Delete phase"],
+  ["PUT","/phases/reorder","Reorder phases"],
+  ["PUT","/phase-items","Update phase item"],
+  ["DELETE","/phase-items","Delete phase item"],
+  ["PUT","/phase-items/reorder","Reorder phase items"],
+  ["POST","/milestones","Create milestone"],
+  ["PUT","/milestones/status","Update milestone status"],
+  ["PUT","/milestones","Update milestone"],
+  ["DELETE","/milestones","Delete milestone"],
+  ["GET","/dependencies","Retrieve dependencies"],
+  ["POST","/dependencies","Create dependency"],
+  ["PUT","/dependencies","Update"],
+  ["DELETE","/dependencies","Delete"],
+  ["GET","/dependencies/check","Check dependencies"]
+],
+"Assets & Inspection Forms": [
+  ["GET","/assets","Retrieve all assets"],
+  ["POST","/assets","Create asset"],
+  ["GET","/assets/{asset_uid}","Get details"],
+  ["PUT","/assets/{asset_uid}","Update"],
+  ["DELETE","/assets/{asset_uid}","Delete"],
+  ["PUT","/assets/{asset_uid}/activate","Activate"],
+  ["PUT","/assets/{asset_uid}/recover","Recover"],
+  ["GET","/assets/{asset_uid}/summary","Get summary"],
+  ["GET","/assets/{asset_uid}/history","Get history"],
+  ["GET","/assets/{asset_uid}/actions","Get actions"],
+  ["GET","/assets/{asset_uid}/cards","Get cards"],
+  ["PUT","/assets/{asset_uid}/status","Update status"],
+  ["POST","/assets/bulk-actions","Bulk actions"],
+  ["GET","/assets/import/template","Get import template"],
+  ["GET","/assets/import/sample-data","Get sample data"],
+  ["POST","/assets/import","Import assets"],
+  ["GET","/inspection-forms","Get inspection form details"],
+  ["POST","/inspection-forms","Create inspection form"],
+  ["PUT","/inspection-forms/fields","Update form fields"],
+  ["DELETE","/inspection-forms/fields","Delete form fields"]
+],
+"Service Contracts": [
+  ["GET","/service-contracts","Retrieve all contracts"],
+  ["POST","/service-contracts","Create contract"],
+  ["GET","/service-contracts/{contract_uid}","Get details"],
+  ["PUT","/service-contracts/{contract_uid}","Update"],
+  ["DELETE","/service-contracts/{contract_uid}","Delete"],
+  ["PUT","/service-contracts/{contract_uid}/activate","Activate"],
+  ["PUT","/service-contracts/{contract_uid}/deactivate","Deactivate"],
+  ["PUT","/service-contracts/{contract_uid}/recover","Recover"],
+  ["PUT","/service-contracts/{contract_uid}/status","Update status"],
+  ["POST","/service-contracts/{contract_uid}/send","Send to customer"],
+  ["PUT","/service-contracts/{contract_uid}/renew","Renew contract"]
+],
+"Service Tasks": [
+  ["GET","/service-tasks","Retrieve all service tasks"],
+  ["POST","/service-tasks","Create service task"],
+  ["GET","/service-tasks/{task_uid}","Get details"],
+  ["PUT","/service-tasks/{task_uid}","Update"],
+  ["DELETE","/service-tasks/{task_uid}","Delete"],
+  ["POST","/service-tasks/{task_uid}/assign","Assign task"],
+  ["PUT","/service-tasks/reorder","Reorder tasks"],
+  ["POST","/service-tasks/bulk-actions","Bulk actions"],
+  ["PUT","/service-tasks/{task_uid}/status","Update status"]
+],
+"Time Management": [
+  ["GET","/timesheets","Retrieve all timesheets"],
+  ["POST","/timesheets","Create timesheet"],
+  ["GET","/timesheets/{timesheet_uid}","Get details"],
+  ["PUT","/timesheets/{timesheet_uid}","Update"],
+  ["DELETE","/timesheets/{timesheet_uid}","Delete"],
+  ["GET","/timesheets/summary","Get summary"],
+  ["GET","/timesheet-locations","Retrieve locations"],
+  ["POST","/timesheet-locations","Create location"],
+  ["GET","/timesheet-locations/{location_uid}","Get details"],
+  ["PUT","/timesheet-locations/{location_uid}","Update"],
+  ["DELETE","/timesheet-locations/{location_uid}","Delete"],
+  ["GET","/timeoff-requests","Retrieve all time-off requests"],
+  ["POST","/timeoff-requests","Create request"],
+  ["GET","/timeoff-requests/{request_uid}","Get details"],
+  ["PUT","/timeoff-requests/{request_uid}","Update"],
+  ["DELETE","/timeoff-requests/{request_uid}","Delete"],
+  ["PUT","/timeoff-requests/{request_uid}/approval-status","Update approval status"],
+  ["GET","/timeoff-availability","Retrieve availability"],
+  ["POST","/timeoff-availability","Create availability"],
+  ["PUT","/timeoff-availability","Update"],
+  ["DELETE","/timeoff-availability","Delete"],
+  ["GET","/timeoff-request-types","Retrieve request types"],
+  ["POST","/timeoff-request-types","Create request type"],
+  ["PUT","/timeoff-request-types","Update"],
+  ["DELETE","/timeoff-request-types","Delete"],
+  ["PUT","/timeoff-request-types/reorder","Reorder"]
+],
+"Expenses & Commissions": [
+  ["GET","/expenses","Retrieve all expenses"],
+  ["POST","/expenses","Create expense"],
+  ["GET","/expenses/{expense_uid}","Get details"],
+  ["PUT","/expenses/{expense_uid}","Update"],
+  ["DELETE","/expenses/{expense_uid}","Delete"],
+  ["GET","/commissions","Retrieve all commissions"],
+  ["POST","/commissions","Create commission"],
+  ["GET","/commissions/{commission_uid}","Get details"],
+  ["PUT","/commissions/{commission_uid}","Update"],
+  ["DELETE","/commissions/{commission_uid}","Delete"]
+],
+"Customer Requests": [
+  ["GET","/customer-requests","Retrieve all requests"],
+  ["POST","/customer-requests","Create request"],
+  ["GET","/customer-requests/{request_uid}","Get details"],
+  ["PUT","/customer-requests/{request_uid}","Update"],
+  ["DELETE","/customer-requests/{request_uid}","Delete"],
+  ["PUT","/customer-requests/{request_uid}/status","Update status"]
+],
+"Recurring Jobs": [
+  ["GET","/recurring-jobs","Retrieve all recurring jobs"],
+  ["PUT","/recurring-jobs/{job_uid}","Update recurring job"],
+  ["DELETE","/recurring-jobs/{job_uid}","Delete recurring job"]
+],
+"Business Units": [
+  ["GET","/business_units","Retrieve all business units"],
+  ["POST","/business_units","Create"],
+  ["GET","/business_units/{unit_uid}","Get details"],
+  ["PUT","/business_units/{unit_uid}","Update"],
+  ["DELETE","/business_units/{unit_uid}","Delete"],
+  ["PUT","/business_units/{unit_uid}/activate","Activate"],
+  ["PUT","/business_units/{unit_uid}/deactivate","Deactivate"],
+  ["PUT","/business_units/reorder","Reorder"]
+],
+"Communications (Zuper Connect)": [
+  ["GET","/calls","Retrieve all calls"],
+  ["GET","/calls/{call_uid}","Get call details"],
+  ["GET","/calls/stats","Get call stats"],
+  ["GET","/conversations","Retrieve all conversations"],
+  ["GET","/conversations/{conversation_uid}","Get conversation details"],
+  ["GET","/conversations/{conversation_uid}/messages","Get messages"],
+  ["POST","/conversations/{conversation_uid}/messages","Send message"],
+  ["POST","/stream-channels/{channel_uid}/users","Add users to channel"],
+  ["POST","/stream-channels/{channel_uid}/messages","Send channel message"]
+],
+"Documents, Notes & Attachments": [
+  ["POST","/documents","Create document"],
+  ["GET","/notes","Retrieve notes"],
+  ["POST","/comments","Create comment"],
+  ["GET","/comments","Retrieve all comments"],
+  ["PUT","/comments","Update comment"],
+  ["DELETE","/comments","Delete comment"],
+  ["GET","/attachments/folders","Retrieve all folders"],
+  ["POST","/attachments/folders","Create folder"],
+  ["PUT","/attachments/folders/{folder_uid}","Update folder"],
+  ["DELETE","/attachments/folders/{folder_uid}","Delete folder"],
+  ["POST","/attachments/folders/{folder_uid}/association","Add files to folder"],
+  ["DELETE","/attachments/folders/{folder_uid}/association","Remove files from folder"],
+  ["GET","/attachments/folders/{folder_uid}/share","Retrieve share details"],
+  ["POST","/attachments/folders/{folder_uid}/share","Create share link"],
+  ["PUT","/attachments/folders/{folder_uid}/share","Update share link"],
+  ["DELETE","/attachments/folders/{folder_uid}/share","Delete share link"]
+],
+"Webhooks": [
+  ["GET","/webhooks","Retrieve all webhooks"],
+  ["POST","/webhooks","Create webhook"],
+  ["GET","/webhooks/{webhook_uid}","Get details"],
+  ["PUT","/webhooks/{webhook_uid}","Update"],
+  ["DELETE","/webhooks/{webhook_uid}","Delete"],
+  ["PUT","/webhooks/{webhook_uid}/activate","Activate"],
+  ["PUT","/webhooks/{webhook_uid}/deactivate","Deactivate"],
+  ["GET","/webhooks/{webhook_uid}/history","Get webhook history"],
+  ["PUT","/webhooks/{webhook_uid}/retry","Retry failed webhook"]
+]
+};
+
+const root = document.currentScript.previousElementSibling.parentElement || document;
+const $ = (sel) => document.querySelector(sel);
+const modListEl = document.getElementById('zxModList');
+const bodyEl = document.getElementById('zxBody');
+const searchEl = document.getElementById('zxSearch');
+const regionEl = document.getElementById('zxRegion');
+const customBaseWrap = document.getElementById('zxCustomBaseWrap');
+const customBaseEl = document.getElementById('zxCustomBase');
+const apiKeyEl = document.getElementById('zxApiKey');
+
+let activeEpKey = null;
+
+function renderModList(filter){
+  filter = (filter||'').toLowerCase().trim();
+  modListEl.innerHTML = '';
+  Object.keys(ENDPOINTS).forEach((modName, idx) => {
+    const eps = ENDPOINTS[modName];
+    const matches = eps.filter(([m,p,d]) =>
+      !filter || p.toLowerCase().includes(filter) || d.toLowerCase().includes(filter) || modName.toLowerCase().includes(filter)
+    );
+    if (filter && matches.length === 0) return;
+
+    const modDiv = document.createElement('div');
+    modDiv.className = 'zx-mod' + ((filter && matches.length) ? ' open' : (idx===0 ? ' open' : ''));
+
+    const head = document.createElement('div');
+    head.className = 'zx-mod-head';
+    head.innerHTML = `<span><span class="chev">▶</span> ${modName}</span><span class="zx-mod-count">${eps.length}</span>`;
+    head.onclick = () => modDiv.classList.toggle('open');
+    modDiv.appendChild(head);
+
+    const list = document.createElement('div');
+    list.className = 'zx-eplist';
+    (filter ? matches : eps).forEach(([method, path, desc]) => {
+      const epKey = modName + '::' + method + '::' + path;
+      const ep = document.createElement('div');
+      ep.className = 'zx-ep' + (epKey === activeEpKey ? ' active' : '');
+      ep.innerHTML = `<span class="m ${method}">${method}</span><span class="p">${path}</span>`;
+      ep.onclick = () => selectEndpoint(modName, method, path, desc, epKey);
+      list.appendChild(ep);
+    });
+    modDiv.appendChild(list);
+    modListEl.appendChild(modDiv);
+  });
+}
+
+function paramsFromPath(path){
+  const matches = path.match(/\{([^}]+)\}/g) || [];
+  return matches.map(m => m.slice(1,-1));
+}
+
+function selectEndpoint(modName, method, path, desc, epKey){
+  activeEpKey = epKey;
+  renderModList(searchEl.value);
+  renderBuilder(modName, method, path, desc);
+}
+
+function currentBase(){
+  const val = regionEl.value;
+  if (val === 'custom') return (customBaseEl.value || '').replace(/\/$/, '');
+  return val.replace(/\/$/, '');
+}
+
+function renderBuilder(modName, method, path, desc){
+  const pathParams = paramsFromPath(path);
+
+  bodyEl.innerHTML = `
+    <div class="zx-section-title">${modName}</div>
+    <div class="zx-desc">${desc}</div>
+
+    <div class="zx-reqline">
+      <div class="zx-method-badge ${method}">${method}</div>
+      <input class="zx-input zx-pathinput" id="zxPath" value="${path}" />
+      <button class="zx-send" id="zxSendBtn">Send</button>
+    </div>
+
+    ${pathParams.length ? `
+    <div class="zx-section">
+      <div class="zx-section-title">Path parameters</div>
+      <div id="zxPathParams"></div>
+    </div>` : ''}
+
+    <div class="zx-section">
+      <div class="zx-section-title">Query parameters</div>
+      <div id="zxQueryParams"></div>
+      <button class="zx-addrow" id="zxAddQuery">+ add query parameter</button>
+    </div>
+
+    ${(method === 'POST' || method === 'PUT') ? `
+    <div class="zx-section">
+      <div class="zx-section-title">Request body (JSON)</div>
+      <textarea class="zx-input" id="zxReqBody" placeholder='{\n  "key": "value"\n}'></textarea>
+    </div>` : ''}
+
+    <div class="zx-section">
+      <div class="zx-section-title">Response</div>
+      <div id="zxResponseArea">
+        <div class="zx-empty" style="padding:20px 0;">Not sent yet.</div>
+      </div>
+    </div>
+
+    <div class="zx-cors-note">
+      <b>Heads up:</b> this runs entirely in your browser. If Zuper's API doesn't allow
+      cross-origin requests from a browser page, the call will fail with a generic network/CORS
+      error even with valid credentials — that's a server-side setting on Zuper's end, not a bug
+      here. If that happens, use these same requests from a backend, a REST client on your machine,
+      or Claude Code with the Zuper MCP server (see the Zuper docs at developers.zuper.co).
+    </div>
+  `;
+
+  if (pathParams.length){
+    const wrap = document.getElementById('zxPathParams');
+    pathParams.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'zx-kv-row';
+      row.innerHTML = `<input class="zx-input zx-pp" data-param="${p}" placeholder="${p}" style="flex:1;" />`;
+      wrap.appendChild(row);
+    });
+    wrap.querySelectorAll('.zx-pp').forEach(inp => {
+      inp.addEventListener('input', updatePathFromParams);
+    });
+  }
+
+  function updatePathFromParams(){
+    let newPath = path;
+    document.querySelectorAll('.zx-pp').forEach(inp => {
+      const val = inp.value.trim();
+      if (val) newPath = newPath.replace('{' + inp.dataset.param + '}', val);
+      else newPath = newPath.replace('{' + inp.dataset.param + '}', '{' + inp.dataset.param + '}');
+    });
+    document.getElementById('zxPath').value = newPath;
+  }
+
+  const queryWrap = document.getElementById('zxQueryParams');
+  function addQueryRow(k, v){
+    const row = document.createElement('div');
+    row.className = 'zx-kv-row';
+    row.innerHTML = `
+      <input class="zx-input zx-qk" placeholder="key" value="${k||''}" />
+      <input class="zx-input zx-qv" placeholder="value" value="${v||''}" />
+      <button class="zx-kv-del">✕</button>
+    `;
+    row.querySelector('.zx-kv-del').onclick = () => row.remove();
+    queryWrap.appendChild(row);
+  }
+  if (path.includes('populate_statuses')) addQueryRow('populate_statuses','true');
+  addQueryRow('page','1');
+  addQueryRow('count','100');
+  document.getElementById('zxAddQuery').onclick = () => addQueryRow('','');
+
+  document.getElementById('zxSendBtn').onclick = sendRequest;
+}
+
+async function sendRequest(){
+  const base = currentBase();
+  const respArea = document.getElementById('zxResponseArea');
+  const btn = document.getElementById('zxSendBtn');
+  const pathVal = document.getElementById('zxPath').value;
+
+  if (!base){
+    respArea.innerHTML = `<div class="zx-resp-status err">✕ NO BASE URL</div><div class="zx-resp-body">Pick a region or enter a custom base URL above.</div>`;
+    return;
+  }
+  if (/\{[^}]+\}/.test(pathVal)){
+    respArea.innerHTML = `<div class="zx-resp-status err">✕ MISSING PARAMETER</div><div class="zx-resp-body">Fill in all path parameters — "${pathVal}" still has a placeholder in it.</div>`;
+    return;
+  }
+
+  const qk = document.querySelectorAll('.zx-qk');
+  const qv = document.querySelectorAll('.zx-qv');
+  const query = [];
+  qk.forEach((el, i) => {
+    const k = el.value.trim();
+    const v = qv[i].value.trim();
+    if (k) query.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+  });
+
+  let url = base + pathVal;
+  if (query.length) url += (url.includes('?') ? '&' : '?') + query.join('&');
+
+  const methodBadge = document.querySelector('.zx-method-badge');
+  const method = methodBadge.textContent.trim();
+
+  const headers = { 'Content-Type': 'application/json' };
+  const key = apiKeyEl.value.trim();
+  if (key) headers['x-api-key'] = key;
+
+  let bodyStr = undefined;
+  const bodyTa = document.getElementById('zxReqBody');
+  if (bodyTa && bodyTa.value.trim()){
+    try {
+      JSON.parse(bodyTa.value);
+      bodyStr = bodyTa.value;
+    } catch(e){
+      respArea.innerHTML = `<div class="zx-resp-status err">✕ INVALID JSON</div><div class="zx-resp-body">${e.message}</div>`;
+      return;
+    }
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  respArea.innerHTML = `<div class="zx-resp-status pending">● SENDING</div>`;
+
+  const started = performance.now();
+  try {
+    const res = await fetch(url, {
+      method,
+      headers,
+      body: (method === 'POST' || method === 'PUT') ? bodyStr : undefined
+    });
+    const elapsed = Math.round(performance.now() - started);
+    const text = await res.text();
+    let pretty = text;
+    try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch(e){}
+
+    respArea.innerHTML = `
+      <div class="zx-resphead">
+        <div class="zx-resp-status ${res.ok ? 'ok' : 'err'}">${res.ok ? '✓' : '✕'} ${res.status} ${res.statusText}</div>
+        <span style="color:var(--text-dim);font-size:11px;">${elapsed}ms</span>
+        <button class="zx-copybtn" id="zxCopyResp">copy</button>
+      </div>
+      <div class="zx-resp-body" id="zxRespBodyText">${escapeHtml(pretty || '(empty response body)')}</div>
+    `;
+    document.getElementById('zxCopyResp').onclick = () => {
+      navigator.clipboard.writeText(pretty);
+    };
+  } catch(err){
+    const elapsed = Math.round(performance.now() - started);
+    respArea.innerHTML = `
+      <div class="zx-resp-status err">✕ REQUEST FAILED</div>
+      <div class="zx-resp-body">${escapeHtml(err.message)}
+
+This is almost always one of:
+  • CORS — Zuper's API rejected the cross-origin browser request
+  • Wrong region/base URL for this account
+  • No or invalid API key
+  • Network restrictions in this environment
+
+Took ${elapsed}ms before failing.</div>
+    `;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Send';
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+regionEl.addEventListener('change', () => {
+  customBaseWrap.style.display = regionEl.value === 'custom' ? 'flex' : 'none';
+});
+searchEl.addEventListener('input', () => renderModList(searchEl.value));
+
+renderModList('');
+})();
+</script>
